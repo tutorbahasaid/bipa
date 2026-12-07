@@ -341,7 +341,8 @@
             <div class="input-group">
                 <label>🎯 Activity Mode</label>
                 <select id="inp-mode" class="select-with-arrow">
-                    <option value="standard">Standard Quiz (40 Questions)</option>
+                    <option value="mini_standard">Mini Standard Quiz (30 Questions)</option>
+                    <option value="standard" selected>Standard Quiz (40 Questions)</option>
                     <option value="full">Full Assessment (110 Questions)</option>
                     <optgroup label="🎧 Practice: Listen & Match">
                         <option value="practice_listen">Listen & Pick Picture (11 Q)</option>
@@ -719,7 +720,6 @@
             const shuffled = [...ACTIVITIES].sort(() => Math.random() - 0.5);
             return buildMultiQuestion(shuffled.slice(0, 3));
         }
-        /* ✅ Pakai naturalJam — aset audio existing dipakai ulang */
         function buildMultiQuestion(picked) {
             const clips = picked.map(a => ({
                 id: a.id,
@@ -834,17 +834,18 @@
                 TOTAL_Q = 11;
             }
             else {
-                TOTAL_Q = 40;
-                for (let i = 0; i < 4; i++) { const a = randomActivity(); qs.push({ type: 'listen', id: a.id, word: a.word, emoji: a.emoji, naturalJam: a.naturalJam }); }
-                for (let i = 0; i < 4; i++) { const a = randomActivity(); qs.push({ type: 'match', id: a.id, word: a.word, emoji: a.emoji, naturalJam: a.naturalJam }); }
-                for (let i = 0; i < 4; i++) { const a = randomActivity(); qs.push({ type: 'audio-text', id: a.id, word: a.word, emoji: a.emoji, naturalJam: a.naturalJam }); }
-                for (let i = 0; i < 4; i++) { const a = randomActivity(); qs.push({ type: 'missing-letters', id: a.id, word: a.word, emoji: a.emoji, naturalJam: a.naturalJam }); }
-                for (let i = 0; i < 4; i++) qs.push(makeTrueFalse());
-                for (let i = 0; i < 4; i++) qs.push(makeAskAnswer());
-                for (let i = 0; i < 4; i++) qs.push(makeListenClock());
-                for (let i = 0; i < 4; i++) qs.push(makeSentenceFill());
-                for (let i = 0; i < 4; i++) qs.push(makeSentenceMatch());
-                for (let i = 0; i < 4; i++) qs.push(makeListeningMulti());
+                const perType = (activityMode === 'mini_standard') ? 3 : 4;
+                TOTAL_Q = perType * 10;
+                for (let i = 0; i < perType; i++) { const a = randomActivity(); qs.push({ type: 'listen', id: a.id, word: a.word, emoji: a.emoji, naturalJam: a.naturalJam }); }
+                for (let i = 0; i < perType; i++) { const a = randomActivity(); qs.push({ type: 'match', id: a.id, word: a.word, emoji: a.emoji, naturalJam: a.naturalJam }); }
+                for (let i = 0; i < perType; i++) { const a = randomActivity(); qs.push({ type: 'audio-text', id: a.id, word: a.word, emoji: a.emoji, naturalJam: a.naturalJam }); }
+                for (let i = 0; i < perType; i++) { const a = randomActivity(); qs.push({ type: 'missing-letters', id: a.id, word: a.word, emoji: a.emoji, naturalJam: a.naturalJam }); }
+                for (let i = 0; i < perType; i++) qs.push(makeTrueFalse());
+                for (let i = 0; i < perType; i++) qs.push(makeAskAnswer());
+                for (let i = 0; i < perType; i++) qs.push(makeListenClock());
+                for (let i = 0; i < perType; i++) qs.push(makeSentenceFill());
+                for (let i = 0; i < perType; i++) qs.push(makeSentenceMatch());
+                for (let i = 0; i < perType; i++) qs.push(makeListeningMulti());
             }
 
             return qs.sort(() => Math.random() - 0.5);
@@ -1138,7 +1139,6 @@
                 q._checked = new Set();
                 window._currentMulti = q;
 
-                // Chip: nomor + play button (tanpa nama aktivitas)
                 let chipsHTML = '';
                 q.clips.forEach((c, idx) => {
                     chipsHTML += `<div class="clip-chip">
@@ -1152,7 +1152,6 @@
                     <div class="clip-chips-row">${chipsHTML}</div>
                 </div>`;
 
-                // ✅ 3 aktivitas benar + 1 pengecoh = 4 opsi
                 const correctIds = q.correctIds;
                 const distractorAct = ACTIVITIES
                     .filter(a => !correctIds.includes(a.id))
@@ -1239,7 +1238,6 @@
             }
         }
 
-        /* ✅ Pakai aset audio existing: jawab-aku-{id}-jam-{jam}.mp3 */
         function playMultiAll(btn) {
             const q = window._currentMulti;
             if (!q || !q.clips || q.clips.length !== 3) return;
