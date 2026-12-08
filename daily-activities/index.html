@@ -179,6 +179,25 @@
         .sentence-display { font-family: 'Baloo 2', sans-serif; font-size: 26px; font-weight: 800; text-align: center; margin: 12px auto; padding: 14px; background: #f8f9fa; border-radius: 16px; border: 2px solid var(--border-light); line-height: 1.45; }
         .sentence-blank { display: inline-block; min-width: 100px; border-bottom: 4px solid var(--blue); color: var(--blue); text-align: center; padding: 0 8px; margin: 0 4px; }
         .sentence-blank.filled { color: var(--green); border-color: var(--green); }
+
+        /* Speaking Session Styles */
+        .speaking-stage { background: #fffbeb; border: 3px solid var(--yellow); border-radius: 22px; padding: 18px; margin: 8px auto 0; max-width: 560px; }
+        .speaking-qmark { font-family: 'Baloo 2', sans-serif; font-size: 42px; font-weight: 800; color: var(--blue-dark); background: var(--blue-soft); border: 2px solid rgba(59, 130, 246, 0.35); padding: 6px 18px; border-radius: 16px; display: inline-block; }
+        .teacher-panel { background: #ffffff; border: 2px dashed var(--blue); border-radius: 16px; padding: 14px; margin-top: 14px; text-align: left; }
+        .teacher-panel-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .teacher-badge { font-family: 'Baloo 2', sans-serif; font-size: 12px; font-weight: 800; color: var(--blue-dark); background: var(--blue-soft); padding: 4px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 1px; }
+        .toggle-guide-btn { background: transparent; border: 1.5px solid var(--border-light); color: var(--text-soft); border-radius: 999px; padding: 4px 12px; font-family: 'Baloo 2', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .toggle-guide-btn:hover { border-color: var(--blue); color: var(--blue-dark); }
+        .teacher-target { font-family: 'Baloo 2', sans-serif; font-size: 18px; font-weight: 800; color: var(--text); }
+        .teacher-hint { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+        .teacher-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+        .teach-btn { border: none; border-radius: 14px; padding: 14px 10px; font-family: 'Baloo 2', sans-serif; font-size: 16px; font-weight: 800; cursor: pointer; transition: all 0.15s; }
+        .teach-btn:hover:not(:disabled) { transform: translateY(-2px); }
+        .teach-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .teach-btn.yes { background: var(--green); color: #ffffff; box-shadow: 0 6px 16px rgba(34, 197, 94, 0.28); }
+        .teach-btn.retry { background: var(--yellow); color: var(--yellow-text); box-shadow: 0 6px 16px var(--yellow-glow); }
+        .teach-btn.skip { background: #f3f4f6; color: var(--text-soft); border: 2px solid var(--border-light); }
+
         @keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-10px) rotate(-2deg); } 40% { transform: translateX(10px) rotate(2deg); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
         .try-again-banner { position: fixed; top: 25%; left: 50%; transform: translateX(-50%) translateY(-100px) scale(0.5); background: linear-gradient(135deg, var(--yellow), var(--yellow-dark)); color: var(--yellow-text); padding: 16px 36px; border-radius: 18px; font-family: 'Baloo 2', sans-serif; font-size: 22px; font-weight: 800; box-shadow: 0 12px 40px var(--yellow-glow); z-index: 2000; opacity: 0; transition: all 0.4s; pointer-events: none; white-space: nowrap; }
         .try-again-banner.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
@@ -225,6 +244,7 @@
         .bd-fill-read { background: linear-gradient(90deg, var(--blue-bright), var(--blue)); }
         .bd-fill-comprehension { background: linear-gradient(90deg, var(--purple-bright), var(--purple)); }
         .bd-fill-write { background: linear-gradient(90deg, var(--yellow-bright), var(--yellow-dark)); }
+        .bd-fill-speaking { background: linear-gradient(90deg, #34d399, #059669); }
         .bd-score { width: 40px; text-align: right; font-weight: 800; color: var(--text); }
         .cert-details { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
         .detail-box { background: var(--bg-soft); border: 1.5px solid var(--border-light); border-radius: 12px; padding: 12px 16px; }
@@ -292,6 +312,7 @@
             .conv-bubble { font-size: 15px; padding: 8px 12px; }
             .sentence-display { font-size: 20px; padding: 12px; }
             .sentence-blank { min-width: 70px; }
+            .teacher-actions { grid-template-columns: 1fr; }
             .certificate { padding: 28px 20px; border-width: 5px; }
             .cert-title { font-size: 26px; }
             .cert-name { font-size: 30px; padding: 0 16px; }
@@ -344,6 +365,9 @@
                     <option value="mini_standard">Mini Standard Quiz (30 Questions)</option>
                     <option value="standard" selected>Standard Quiz (40 Questions)</option>
                     <option value="full">Full Assessment (110 Questions)</option>
+                    <optgroup label="🎤 Session: Speaking (Teacher Evaluated)">
+                        <option value="session_speaking">Speaking Test: Daily Activities (11 Q)</option>
+                    </optgroup>
                     <optgroup label="🎧 Practice: Listen & Match">
                         <option value="practice_listen">Listen & Pick Picture (11 Q)</option>
                         <option value="practice_match">Match Picture to Audio (11 Q)</option>
@@ -413,6 +437,7 @@
                     <div class="breakdown-row"><span class="bd-icon">📖</span><span class="bd-label">Reading</span><div class="bd-bar-bg"><div class="bd-bar-fill bd-fill-read" id="bd-read-bar" style="width: 0%;"></div></div><span class="bd-score" id="bd-read-score">0%</span></div>
                     <div class="breakdown-row"><span class="bd-icon">🧠</span><span class="bd-label">Comprehension</span><div class="bd-bar-bg"><div class="bd-bar-fill bd-fill-comprehension" id="bd-comp-bar" style="width: 0%;"></div></div><span class="bd-score" id="bd-comp-score">0%</span></div>
                     <div class="breakdown-row"><span class="bd-icon">✍️</span><span class="bd-label">Writing</span><div class="bd-bar-bg"><div class="bd-bar-fill bd-fill-write" id="bd-write-bar" style="width: 0%;"></div></div><span class="bd-score" id="bd-write-score">0%</span></div>
+                    <div class="breakdown-row"><span class="bd-icon">🎤</span><span class="bd-label">Speaking</span><div class="bd-bar-bg"><div class="bd-bar-fill bd-fill-speaking" id="bd-speaking-bar" style="width: 0%;"></div></div><span class="bd-score" id="bd-speaking-score">0%</span></div>
                 </div>
                 <div class="cert-details">
                     <div class="detail-box"><div class="detail-label">📅 Date</div><div class="detail-value" id="rep-date">-</div></div>
@@ -442,7 +467,7 @@
     <div id="screen-practice-result" class="screen">
         <div class="practice-card">
             <div style="font-size: 80px; margin-bottom: 10px;">🌅</div>
-            <div class="practice-title">Practice Complete!</div>
+            <div class="practice-title">Session Complete!</div>
             <div class="practice-score" id="practice-score-display">0</div>
             <div class="practice-sub" id="practice-sub-display">Great effort!</div>
             <div style="background: var(--bg-soft); border-radius: 12px; padding: 16px; margin-bottom: 24px;">
@@ -485,6 +510,9 @@
             { id: "tidur", word: "Tidur", emoji: "🛏️", naturalJam: 10 }
         ];
 
+        const SPEAKING_KINDS = ['word', 'word', 'clock', 'answer-full', 'word', 'answer-full', 'clock', 'ask-friend', 'answer-full', 'ask-friend', 'answer-full'];
+        let teacherGuideVisible = true;
+
         let studentName = "", studentClass = "", schoolName = "Amed Honeycomb School";
         let activityMode = 'standard', gameQuestions = [], currentIndex = 0;
         let score = 0, correctCount = 0, canClick = true, currentAttempt = 1, TOTAL_Q = 40;
@@ -492,7 +520,8 @@
             listening: { score: 0, total: 0 },
             reading: { score: 0, total: 0 },
             comprehension: { score: 0, total: 0 },
-            writing: { score: 0, total: 0 }
+            writing: { score: 0, total: 0 },
+            speaking: { score: 0, total: 0 }
         };
 
         /* ============ SCHOOL DROPDOWN ============ */
@@ -617,7 +646,7 @@
         /* ============ TIMER ============ */
         let timerInterval = null, timeLeft = 0, totalTime = 0;
         function getTimerForQuestion(type) {
-            const t = { listen:20, match:25, 'audio-text':20, 'missing-letters':30, 'true-false':22, 'ask-answer':30, 'listen-clock':22, 'sentence-fill':22, 'sentence-match':25, 'listening-multi':38 };
+            const t = { listen:20, match:25, 'audio-text':20, 'missing-letters':30, 'true-false':22, 'ask-answer':30, 'listen-clock':22, 'sentence-fill':22, 'sentence-match':25, 'listening-multi':38, speaking:35 };
             return t[type] || 25;
         }
         function startTimer(type) {
@@ -641,10 +670,15 @@
                 currentAttempt = 2;
                 showTryAgainBanner(); updateAttemptIndicator();
                 startTimer(gameQuestions[currentIndex].type);
+                return;
             }
             canClick = false; playSFX('wrong');
-            document.querySelectorAll('.option-card, .audio-option-card, .text-option-card, .tf-option, .number-option-card, .sentence-option-card').forEach(o => { if (o.dataset.correct === 'true') o.classList.add('correct'); });
             const q = gameQuestions[currentIndex];
+            if (q.type === 'speaking') {
+                setTimeout(() => { currentIndex++; currentAttempt = 1; updateXPProgress(); loadQuestion(); }, 1200);
+                return;
+            }
+            document.querySelectorAll('.option-card, .audio-option-card, .text-option-card, .tf-option, .number-option-card, .sentence-option-card').forEach(o => { if (o.dataset.correct === 'true') o.classList.add('correct'); });
             if (q.type === 'ask-answer') revealAskAnswerJam(q);
             if (q.type === 'listening-multi') {
                 document.querySelectorAll('.option-card[data-activity-id]').forEach(b => {
@@ -675,6 +709,123 @@
         function revealAskAnswerJam(q) {
             const h = document.querySelector('.conv-jam-hidden');
             if (h && q.answerJam) { h.innerText = q.answerJam; h.classList.add('revealed'); }
+        }
+
+        /* ============ SPEAKING SESSION BUILDER ============ */
+        function makeSpeakingQuestion(act, idx) {
+            const kind = SPEAKING_KINDS[idx % SPEAKING_KINDS.length];
+            const target =
+                kind === 'word' ? act.word :
+                kind === 'clock' ? `Jam ${act.naturalJam}` :
+                kind === 'answer-full' ? `Aku ${act.word.toLowerCase()} jam ${act.naturalJam}` :
+                `Jam berapa kamu ${act.word.toLowerCase()}?`;
+            const hint =
+                kind === 'word' ? 'Fokus: sebutkan nama aktivitas dengan jelas.' :
+                kind === 'clock' ? 'Fokus: sebutkan angka jam dengan jelas.' :
+                kind === 'answer-full' ? 'Fokus: kalimat jawaban lengkap (aktivitas + jam).' :
+                'Fokus: susun kalimat tanya "Jam berapa kamu ...?"';
+            return {
+                type: 'speaking',
+                speakingKind: kind,
+                id: act.id,
+                word: act.word,
+                emoji: act.emoji,
+                jam: act.naturalJam,
+                target,
+                hint
+            };
+        }
+
+        function renderSpeakingQuestion(q) {
+            const instr = document.getElementById('instruction-text');
+            const display = document.getElementById('question-display');
+            const container = document.getElementById('options-container');
+            container.className = 'options-grid single-col';
+            display.style.display = 'block';
+
+            // Tombol 🔊 opsional untuk pancingan suara guru
+            document.getElementById('btn-speaker').style.display = 'flex';
+
+            let visualHtml = '';
+            if (q.speakingKind === 'word') {
+                instr.innerText = "🎤 Sebutkan aktivitasnya!";
+                visualHtml = `<div class="tf-display">${activityImageTag(q, 136)}</div>`;
+            } else if (q.speakingKind === 'clock') {
+                instr.innerText = "🎤 Sebutkan jamnya!";
+                visualHtml = `<div class="tf-display"><div class="digital-clock">${formatClock(q.jam)}</div></div>`;
+            } else if (q.speakingKind === 'answer-full') {
+                instr.innerText = "🎤 Jawab lengkap aktivitas & jamnya!";
+                visualHtml = `<div class="tf-display">${activityImageTag(q, 116)}<div class="digital-clock small">${formatClock(q.jam)}</div></div>`;
+            } else {
+                instr.innerText = "🎤 Tanya ke teman tentang aktivitas ini!";
+                visualHtml = `<div class="tf-display">${activityImageTag(q, 116)}<div class="speaking-qmark">?</div></div>`;
+            }
+
+            display.innerHTML = `<div class="speaking-stage">
+                ${visualHtml}
+                <div class="teacher-panel">
+                    <div class="teacher-panel-top">
+                        <span class="teacher-badge">👩‍🏫 Panel Guru</span>
+                        <button type="button" class="toggle-guide-btn" onclick="toggleTeacherGuide()">${teacherGuideVisible ? '🙈 Sembunyikan Acuan' : '👁️ Lihat Acuan'}</button>
+                    </div>
+                    <div id="teacher-guide-content" style="display:${teacherGuideVisible ? 'block' : 'none'};">
+                        <div class="teacher-target">Target: "${q.target}"</div>
+                        <div class="teacher-hint">${q.hint}</div>
+                    </div>
+                </div>
+            </div>`;
+
+            container.innerHTML = `<div class="teacher-actions">
+                <button type="button" class="teach-btn yes" onclick="scoreSpeakingManual(true)">✅ Benar</button>
+                <button type="button" class="teach-btn retry" onclick="retrySpeakingManual()">⚡ Coba Lagi</button>
+                <button type="button" class="teach-btn skip" onclick="scoreSpeakingManual(false)">⏭️ Lewati</button>
+            </div>`;
+        }
+
+        function toggleTeacherGuide() {
+            teacherGuideVisible = !teacherGuideVisible;
+            const box = document.getElementById('teacher-guide-content');
+            const btn = document.querySelector('.toggle-guide-btn');
+            if (box) box.style.display = teacherGuideVisible ? 'block' : 'none';
+            if (btn) btn.innerText = teacherGuideVisible ? '🙈 Sembunyikan Acuan' : '👁️ Lihat Acuan';
+        }
+
+        function retrySpeakingManual() {
+            if (!canClick) return;
+            playSFX('wrong');
+            if (currentAttempt === 1) {
+                currentAttempt = 2;
+                showTryAgainBanner();
+                updateAttemptIndicator();
+                const el = document.getElementById('instruction-text');
+                el.classList.add('retry');
+                const t = el.innerText.replace(' ⚡ Try again!', '');
+                el.innerText = t + ' ⚡ Try again!';
+            } else {
+                scoreSpeakingManual(false);
+            }
+        }
+
+        function scoreSpeakingManual(isCorrect) {
+            if (!canClick) return;
+            canClick = false;
+            stopTimer();
+            document.querySelectorAll('.teach-btn').forEach(b => b.disabled = true);
+
+            if (isCorrect) {
+                playSFX('correct');
+                const pts = (currentAttempt === 1 ? 1 : 0.5);
+                score += pts;
+                skillStats.speaking.score += pts;
+                correctCount++;
+                showXPFloat(currentAttempt === 1 ? "+1 ⭐" : "+½ ⭐");
+                burstConfetti();
+            } else {
+                playSFX('wrong');
+            }
+
+            updateXPProgress();
+            setTimeout(() => { currentIndex++; currentAttempt = 1; loadQuestion(); }, 1100);
         }
 
         /* ============ GENERATORS ============ */
@@ -744,8 +895,15 @@
                 listening: { score: 0, total: 0 },
                 reading: { score: 0, total: 0 },
                 comprehension: { score: 0, total: 0 },
-                writing: { score: 0, total: 0 }
+                writing: { score: 0, total: 0 },
+                speaking: { score: 0, total: 0 }
             };
+
+            if (activityMode === 'session_speaking') {
+                ACTIVITIES.forEach((a, idx) => qs.push(makeSpeakingQuestion(a, idx)));
+                TOTAL_Q = qs.length;
+                return qs;
+            }
 
             if (activityMode === 'full') {
                 ACTIVITIES.forEach(a => {
@@ -892,7 +1050,7 @@
 
         function loadQuestion() {
             if (currentIndex >= TOTAL_Q) {
-                if (activityMode.startsWith('practice')) return showPracticeResult();
+                if (activityMode.startsWith('practice') || activityMode === 'session_speaking') return showPracticeResult();
                 return showReport();
             }
             stopCurrentAudio(); stopTimer();
@@ -914,12 +1072,17 @@
             else if (q.type === 'audio-text') skillStats.reading.total++;
             else if (q.type === 'sentence-match') skillStats.comprehension.total++;
             else if (q.type === 'missing-letters') skillStats.writing.total++;
+            else if (q.type === 'speaking') skillStats.speaking.total++;
 
             updateAttemptIndicator();
             startTimer(q.type);
 
+            /* 0. SPEAKING SESSION */
+            if (q.type === 'speaking') {
+                renderSpeakingQuestion(q);
+            }
             /* 1. LISTEN */
-            if (q.type === 'listen') {
+            else if (q.type === 'listen') {
                 instr.innerText = "🎧 Listen and pick the correct picture!";
                 document.getElementById('btn-speaker').style.display = 'flex';
                 const opts = [q, ...ACTIVITIES.filter(a=>a.id!==q.id).sort(()=>Math.random()-0.5).slice(0,3)].sort(()=>Math.random()-0.5);
@@ -1186,7 +1349,12 @@
             const q = gameQuestions[currentIndex];
             const btn = document.getElementById('btn-speaker');
             if (!q) return;
-            if (['listen','match','audio-text','missing-letters'].includes(q.type)) playAudioFile(`audio/${q.id}.mp3`, btn);
+            if (q.type === 'speaking') {
+                if (q.speakingKind === 'clock') playAudioFile(`audio/jam-${q.jam}.mp3`, btn);
+                else if (q.speakingKind === 'answer-full') playAudioFile(`audio/jawab-aku-${q.id}-jam-${q.jam}.mp3`, btn);
+                else playAudioFile(`audio/${q.id}.mp3`, btn);
+            }
+            else if (['listen','match','audio-text','missing-letters'].includes(q.type)) playAudioFile(`audio/${q.id}.mp3`, btn);
             else if (q.type === 'true-false') playAudioSequence(['audio/aku.mp3', `audio/${q.id}.mp3`, `audio/jam-${q.audioJam}.mp3`], btn, null, 150);
             else if (q.type === 'ask-answer') playAudioSequence([`audio/tanya-berapa-${q.id}.mp3`, `audio/jawab-aku-${q.id}-jam-${q.answerJam}.mp3`], btn, null, 600);
             else if (q.type === 'listen-clock') playAudioFile(`audio/jawab-aku-${q.id}-jam-${q.answerJam}.mp3`, btn);
@@ -1383,16 +1551,19 @@
                 const r = skillStats.reading.total>0?Math.round((skillStats.reading.score/skillStats.reading.total)*100):0;
                 const c = skillStats.comprehension.total>0?Math.round((skillStats.comprehension.score/skillStats.comprehension.total)*100):0;
                 const w = skillStats.writing.total>0?Math.round((skillStats.writing.score/skillStats.writing.total)*100):0;
+                const s = skillStats.speaking.total>0?Math.round((skillStats.speaking.score/skillStats.speaking.total)*100):0;
                 setTimeout(() => {
                     document.getElementById('bd-listen-bar').style.width = l+'%';
                     document.getElementById('bd-read-bar').style.width = r+'%';
                     document.getElementById('bd-comp-bar').style.width = c+'%';
                     document.getElementById('bd-write-bar').style.width = w+'%';
+                    document.getElementById('bd-speaking-bar').style.width = s+'%';
                 }, 100);
                 document.getElementById('bd-listen-score').innerText = l+'%';
                 document.getElementById('bd-read-score').innerText = r+'%';
                 document.getElementById('bd-comp-score').innerText = c+'%';
                 document.getElementById('bd-write-score').innerText = w+'%';
+                document.getElementById('bd-speaking-score').innerText = s+'%';
             } else bb.style.display = 'none';
             const qrDiv = document.getElementById('qrcode'); qrDiv.innerHTML = '';
             if (typeof QRCode !== 'undefined') {
