@@ -96,6 +96,7 @@
         @keyframes speakerPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
         @keyframes ringPulse { 0% { opacity: 0.8; transform: scale(0.9); } 100% { opacity: 0; transform: scale(1.4); } }
         .image-frame { border-radius: 24px; overflow: hidden; border: 4px solid var(--yellow); box-shadow: 0 10px 30px rgba(251, 191, 36, 0.2); background: #ffffff; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; position: relative; }
+        .image-frame.hero-frame { width: min(260px, 68vw); height: min(260px, 68vw); border-width: 5px; }
         .image-frame img { width: 100%; height: 100%; object-fit: contain; padding: 8px; }
         .image-frame.option-img { margin: 0 auto; width: clamp(78px, 18vw, 96px); height: clamp(78px, 18vw, 96px); aspect-ratio: 1 / 1; border-width: 2px; border-color: var(--border-soft); border-radius: 12px; padding: 2px; }
         .image-frame.option-img:hover { border-color: var(--yellow); }
@@ -180,10 +181,10 @@
         .sentence-blank { display: inline-block; min-width: 100px; border-bottom: 4px solid var(--blue); color: var(--blue); text-align: center; padding: 0 8px; margin: 0 4px; }
         .sentence-blank.filled { color: var(--green); border-color: var(--green); }
 
-        /* Speaking Session Styles */
+        /* Speaking Ask-Answer Styles */
         .speaking-stage { background: #fffbeb; border: 3px solid var(--yellow); border-radius: 22px; padding: 18px; margin: 8px auto 0; max-width: 560px; }
-        .speaking-qmark { font-family: 'Baloo 2', sans-serif; font-size: 42px; font-weight: 800; color: var(--blue-dark); background: var(--blue-soft); border: 2px solid rgba(59, 130, 246, 0.35); padding: 6px 18px; border-radius: 16px; display: inline-block; }
-        .teacher-panel { background: #ffffff; border: 2px dashed var(--blue); border-radius: 16px; padding: 14px; margin-top: 14px; text-align: left; }
+        .speaking-visual-row { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+        .teacher-panel { background: #ffffff; border: 2px dashed var(--blue); border-radius: 16px; padding: 14px; margin-top: 16px; text-align: left; }
         .teacher-panel-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
         .teacher-badge { font-family: 'Baloo 2', sans-serif; font-size: 12px; font-weight: 800; color: var(--blue-dark); background: var(--blue-soft); padding: 4px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 1px; }
         .toggle-guide-btn { background: transparent; border: 1.5px solid var(--border-light); color: var(--text-soft); border-radius: 999px; padding: 4px 12px; font-family: 'Baloo 2', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; }
@@ -365,8 +366,8 @@
                     <option value="mini_standard">Mini Standard Quiz (30 Questions)</option>
                     <option value="standard" selected>Standard Quiz (40 Questions)</option>
                     <option value="full">Full Assessment (110 Questions)</option>
-                    <optgroup label="🎤 Session: Speaking (Teacher Evaluated)">
-                        <option value="session_speaking">Speaking Test: Daily Activities (11 Q)</option>
+                    <optgroup label="🎤 Session: Speaking">
+                        <option value="session_speaking_askanswer">Speaking Test: Ask & Answer (11 Q)</option>
                     </optgroup>
                     <optgroup label="🎧 Practice: Listen & Match">
                         <option value="practice_listen">Listen & Pick Picture (11 Q)</option>
@@ -510,9 +511,7 @@
             { id: "tidur", word: "Tidur", emoji: "🛏️", naturalJam: 10 }
         ];
 
-        const SPEAKING_KINDS = ['word', 'word', 'clock', 'answer-full', 'word', 'answer-full', 'clock', 'ask-friend', 'answer-full', 'ask-friend', 'answer-full'];
         let teacherGuideVisible = true;
-
         let studentName = "", studentClass = "", schoolName = "Amed Honeycomb School";
         let activityMode = 'standard', gameQuestions = [], currentIndex = 0;
         let score = 0, correctCount = 0, canClick = true, currentAttempt = 1, TOTAL_Q = 40;
@@ -570,6 +569,8 @@
             ACTIVITIES.forEach(a => {
                 const src = `audio/${a.id}.mp3`;
                 if (!audioCache[src]) { const au = new Audio(); au.src = src; au.preload = 'auto'; audioCache[src] = au; }
+                const srcAsk = `audio/tanya-berapa-${a.id}.mp3`;
+                if (!audioCache[srcAsk]) { const au = new Audio(); au.src = srcAsk; au.preload = 'auto'; audioCache[srcAsk] = au; }
                 const srcFull = `audio/jawab-aku-${a.id}-jam-${a.naturalJam}.mp3`;
                 if (!audioCache[srcFull]) { const au = new Audio(); au.src = srcFull; au.preload = 'auto'; audioCache[srcFull] = au; }
             });
@@ -646,7 +647,7 @@
         /* ============ TIMER ============ */
         let timerInterval = null, timeLeft = 0, totalTime = 0;
         function getTimerForQuestion(type) {
-            const t = { listen:20, match:25, 'audio-text':20, 'missing-letters':30, 'true-false':22, 'ask-answer':30, 'listen-clock':22, 'sentence-fill':22, 'sentence-match':25, 'listening-multi':38, speaking:35 };
+            const t = { listen:20, match:25, 'audio-text':20, 'missing-letters':30, 'true-false':22, 'ask-answer':30, 'listen-clock':22, 'sentence-fill':22, 'sentence-match':25, 'listening-multi':38, 'speaking-ask-answer':35 };
             return t[type] || 25;
         }
         function startTimer(type) {
@@ -674,7 +675,7 @@
             }
             canClick = false; playSFX('wrong');
             const q = gameQuestions[currentIndex];
-            if (q.type === 'speaking') {
+            if (q.type === 'speaking-ask-answer') {
                 setTimeout(() => { currentIndex++; currentAttempt = 1; updateXPProgress(); loadQuestion(); }, 1200);
                 return;
             }
@@ -696,10 +697,15 @@
             return a[Math.floor(Math.random()*a.length)];
         }
         function formatClock(jam) { return String(jam).padStart(2,'0')+':00'; }
-        function activityImageTag(act, size, isOpt = false) {
+        function activityImageTag(act, size, isOpt = false, isHero = false) {
             if (isOpt) {
                 return `<div class="image-frame option-img">
                     <img src="images/${act.id}.png" alt="${act.word}" onerror="this.parentNode.outerHTML='<span style=\\'font-size:40px;line-height:1;display:flex;align-items:center;justify-content:center;width:100%;height:100%;\\'>${act.emoji}</span>'">
+                </div>`;
+            }
+            if (isHero) {
+                return `<div class="image-frame hero-frame">
+                    <img src="images/${act.id}.png" alt="${act.word}" onerror="this.parentNode.outerHTML='<div class=\\'image-frame hero-frame\\'><span style=\\'font-size:110px;line-height:1;display:block;text-align:center;\\'>${act.emoji}</span></div>'">
                 </div>`;
             }
             return `<div class="image-frame" style="width:${size}px;height:${size}px;">
@@ -711,66 +717,41 @@
             if (h && q.answerJam) { h.innerText = q.answerJam; h.classList.add('revealed'); }
         }
 
-        /* ============ SPEAKING SESSION BUILDER ============ */
-        function makeSpeakingQuestion(act, idx) {
-            const kind = SPEAKING_KINDS[idx % SPEAKING_KINDS.length];
-            const target =
-                kind === 'word' ? act.word :
-                kind === 'clock' ? `Jam ${act.naturalJam}` :
-                kind === 'answer-full' ? `Aku ${act.word.toLowerCase()} jam ${act.naturalJam}` :
-                `Jam berapa kamu ${act.word.toLowerCase()}?`;
-            const hint =
-                kind === 'word' ? 'Fokus: sebutkan nama aktivitas dengan jelas.' :
-                kind === 'clock' ? 'Fokus: sebutkan angka jam dengan jelas.' :
-                kind === 'answer-full' ? 'Fokus: kalimat jawaban lengkap (aktivitas + jam).' :
-                'Fokus: susun kalimat tanya "Jam berapa kamu ...?"';
+        /* ============ SPEAKING ASK & ANSWER SESSION ============ */
+        function makeSpeakingAskAnswer(act) {
             return {
-                type: 'speaking',
-                speakingKind: kind,
+                type: 'speaking-ask-answer',
                 id: act.id,
                 word: act.word,
                 emoji: act.emoji,
                 jam: act.naturalJam,
-                target,
-                hint
+                targetResponse: `${act.word} jam ${act.naturalJam}`
             };
         }
 
-        function renderSpeakingQuestion(q) {
+        function renderSpeakingAskAnswer(q) {
             const instr = document.getElementById('instruction-text');
             const display = document.getElementById('question-display');
             const container = document.getElementById('options-container');
             container.className = 'options-grid single-col';
             display.style.display = 'block';
 
-            // Tombol 🔊 opsional untuk pancingan suara guru
+            instr.innerText = "🎤 Jawab: aktivitas & jam yang muncul!";
             document.getElementById('btn-speaker').style.display = 'flex';
 
-            let visualHtml = '';
-            if (q.speakingKind === 'word') {
-                instr.innerText = "🎤 Sebutkan aktivitasnya!";
-                visualHtml = `<div class="tf-display">${activityImageTag(q, 136)}</div>`;
-            } else if (q.speakingKind === 'clock') {
-                instr.innerText = "🎤 Sebutkan jamnya!";
-                visualHtml = `<div class="tf-display"><div class="digital-clock">${formatClock(q.jam)}</div></div>`;
-            } else if (q.speakingKind === 'answer-full') {
-                instr.innerText = "🎤 Jawab lengkap aktivitas & jamnya!";
-                visualHtml = `<div class="tf-display">${activityImageTag(q, 116)}<div class="digital-clock small">${formatClock(q.jam)}</div></div>`;
-            } else {
-                instr.innerText = "🎤 Tanya ke teman tentang aktivitas ini!";
-                visualHtml = `<div class="tf-display">${activityImageTag(q, 116)}<div class="speaking-qmark">?</div></div>`;
-            }
-
             display.innerHTML = `<div class="speaking-stage">
-                ${visualHtml}
+                <div class="speaking-visual-row">
+                    ${activityImageTag(q, 240, false, true)}
+                    <div class="digital-clock">${formatClock(q.jam)}</div>
+                </div>
                 <div class="teacher-panel">
                     <div class="teacher-panel-top">
                         <span class="teacher-badge">👩‍🏫 Panel Guru</span>
                         <button type="button" class="toggle-guide-btn" onclick="toggleTeacherGuide()">${teacherGuideVisible ? '🙈 Sembunyikan Acuan' : '👁️ Lihat Acuan'}</button>
                     </div>
                     <div id="teacher-guide-content" style="display:${teacherGuideVisible ? 'block' : 'none'};">
-                        <div class="teacher-target">Target: "${q.target}"</div>
-                        <div class="teacher-hint">${q.hint}</div>
+                        <div class="teacher-target">Target Jawaban: "${q.targetResponse}"</div>
+                        <div class="teacher-hint">Audio A: "Jam berapa kamu ${q.word.toLowerCase()}?"</div>
                     </div>
                 </div>
             </div>`;
@@ -780,6 +761,8 @@
                 <button type="button" class="teach-btn retry" onclick="retrySpeakingManual()">⚡ Coba Lagi</button>
                 <button type="button" class="teach-btn skip" onclick="scoreSpeakingManual(false)">⏭️ Lewati</button>
             </div>`;
+
+            setTimeout(() => playAudioFile(`audio/tanya-berapa-${q.id}.mp3`, document.getElementById('btn-speaker')), 250);
         }
 
         function toggleTeacherGuide() {
@@ -899,8 +882,8 @@
                 speaking: { score: 0, total: 0 }
             };
 
-            if (activityMode === 'session_speaking') {
-                ACTIVITIES.forEach((a, idx) => qs.push(makeSpeakingQuestion(a, idx)));
+            if (activityMode === 'session_speaking_askanswer') {
+                ACTIVITIES.forEach(a => qs.push(makeSpeakingAskAnswer(a)));
                 TOTAL_Q = qs.length;
                 return qs;
             }
@@ -1050,7 +1033,7 @@
 
         function loadQuestion() {
             if (currentIndex >= TOTAL_Q) {
-                if (activityMode.startsWith('practice') || activityMode === 'session_speaking') return showPracticeResult();
+                if (activityMode.startsWith('practice') || activityMode.startsWith('session_')) return showPracticeResult();
                 return showReport();
             }
             stopCurrentAudio(); stopTimer();
@@ -1072,14 +1055,14 @@
             else if (q.type === 'audio-text') skillStats.reading.total++;
             else if (q.type === 'sentence-match') skillStats.comprehension.total++;
             else if (q.type === 'missing-letters') skillStats.writing.total++;
-            else if (q.type === 'speaking') skillStats.speaking.total++;
+            else if (q.type === 'speaking-ask-answer') skillStats.speaking.total++;
 
             updateAttemptIndicator();
             startTimer(q.type);
 
-            /* 0. SPEAKING SESSION */
-            if (q.type === 'speaking') {
-                renderSpeakingQuestion(q);
+            /* 0. SPEAKING ASK & ANSWER */
+            if (q.type === 'speaking-ask-answer') {
+                renderSpeakingAskAnswer(q);
             }
             /* 1. LISTEN */
             else if (q.type === 'listen') {
@@ -1349,11 +1332,7 @@
             const q = gameQuestions[currentIndex];
             const btn = document.getElementById('btn-speaker');
             if (!q) return;
-            if (q.type === 'speaking') {
-                if (q.speakingKind === 'clock') playAudioFile(`audio/jam-${q.jam}.mp3`, btn);
-                else if (q.speakingKind === 'answer-full') playAudioFile(`audio/jawab-aku-${q.id}-jam-${q.jam}.mp3`, btn);
-                else playAudioFile(`audio/${q.id}.mp3`, btn);
-            }
+            if (q.type === 'speaking-ask-answer') playAudioFile(`audio/tanya-berapa-${q.id}.mp3`, btn);
             else if (['listen','match','audio-text','missing-letters'].includes(q.type)) playAudioFile(`audio/${q.id}.mp3`, btn);
             else if (q.type === 'true-false') playAudioSequence(['audio/aku.mp3', `audio/${q.id}.mp3`, `audio/jam-${q.audioJam}.mp3`], btn, null, 150);
             else if (q.type === 'ask-answer') playAudioSequence([`audio/tanya-berapa-${q.id}.mp3`, `audio/jawab-aku-${q.id}-jam-${q.answerJam}.mp3`], btn, null, 600);
